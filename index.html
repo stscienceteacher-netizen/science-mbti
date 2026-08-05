@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>중3 과학 MBTI 32문항 진단 및 모둠 구성 시스템</title>
+    <title>중3 과학 MBTI 32문항 실시간 진단 및 모둠 구성 시스템</title>
     <style>
         :root {
             --primary-color: #2563eb;
@@ -296,22 +296,22 @@
 
 <div class="container">
     <header>
-        <h1>🧪 중3 과학 MBTI 32문항 진단 및 모둠 구성 시스템</h1>
-        <p class="subtitle">오프라인 완결형 단일 파일 시스템 — 데이터는 외부로 전송되지 않습니다.</p>
+        <h1>🧪 중3 과학 MBTI 32문항 실시간 진단 및 모둠 구성 System</h1>
+        <p class="subtitle">Firebase 실시간 연동 — 학생 제출 데이터가 교사 화면에 즉시 자동 반영됩니다.</p>
     </header>
 
     <div class="privacy-notice">
-        🔒 <strong>보안 안내:</strong> 제출된 결과는 저장소 내부 메모리에만 보관되며 교사 인증 후에만 조회할 수 있습니다.
+        ⚡ <strong>실시간 연동 상태:</strong> 구글 Firebase 데이터베이스와 실시간 연결되어 있습니다.
     </div>
 
     <div class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('survey-tab')">📝 학생 설문 응답 (32문항)</button>
-        <button class="tab-btn" onclick="openTeacherAuth()">🔒 교사 전용 관리자</button>
+        <button class="tab-btn active" id="btn-survey-tab">📝 학생 설문 응답 (32문항)</button>
+        <button class="tab-btn" id="btn-admin-tab">🔒 교사 전용 관리자</button>
     </div>
 
     <!-- Tab 1: Student Survey -->
     <div id="survey-tab" class="tab-content active">
-        <form id="surveyForm" onsubmit="handleSurveySubmit(event)">
+        <form id="surveyForm">
             <div class="card">
                 <div class="card-title">학생 정보 입력</div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -329,14 +329,14 @@
             <div id="questionsContainer"></div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 1.1rem; margin-top: 20px;">
-                💾 32문항 제출하기 (선생님에게만 전송됨)
+                🚀 32문항 제출 및 실시간 전송하기
             </button>
         </form>
 
         <div id="surveySuccess" style="display: none; text-align: center; padding: 40px 20px;">
             <h2 style="color: var(--accent-green); margin-bottom: 12px;">✅ 응답이 성공적으로 제출되었습니다!</h2>
-            <p style="color: var(--text-muted);">수고하셨습니다. 검사 결과는 과학교사 관리자 화면으로 전송되었습니다.</p>
-            <button onclick="resetSurveyForm()" class="btn btn-outline" style="margin-top: 20px;">다음 학생 입력하기</button>
+            <p style="color: var(--text-muted);">선생님 관리자 화면으로 결과가 즉시 전송되었습니다.</p>
+            <button id="btnResetSurvey" class="btn btn-outline" style="margin-top: 20px;">다음 학생 입력하기</button>
         </div>
     </div>
 
@@ -349,35 +349,33 @@
                     <label for="newPassword">새 비밀번호 입력</label>
                     <input type="password" id="newPassword" placeholder="새 비밀번호">
                 </div>
-                <button onclick="changePassword()" class="btn btn-primary">비밀번호 변경</button>
+                <button id="btnChangePw" class="btn btn-primary">비밀번호 변경</button>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-title">📂 활동 파일 및 데이터 관리</div>
+            <div class="card-title">📂 데이터 관리 및 내보내기</div>
             <div class="btn-group">
-                <button onclick="loadSampleData()" class="btn btn-orange">⚡ 샘플 데이터 불러오기 (30명)</button>
-                <button onclick="saveToFile()" class="btn btn-green">💾 전체 파일 저장 (.json)</button>
-                <button onclick="document.getElementById('fileInput').click()" class="btn btn-secondary">📂 파일 불러오기</button>
-                <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="loadFromFile(event)">
-                <button onclick="exportCSV()" class="btn btn-outline">📊 CSV 엑셀 내보내기</button>
-                <button onclick="clearAllData()" class="btn btn-outline" style="color: #ef4444;">🗑️ 초기화</button>
+                <button id="btnLoadSample" class="btn btn-orange">⚡ 샘플 데이터 생성 (30명)</button>
+                <button id="btnSaveFile" class="btn btn-green">💾 백업 파일 저장 (.json)</button>
+                <button id="btnExportCSV" class="btn btn-outline">📊 CSV 엑셀 내보내기</button>
+                <button id="btnClearAll" class="btn btn-outline" style="color: #ef4444;">🗑️ 전체 데이터 초기화</button>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-title">🧩 이질적 집단 자동 모둠 생성 (30명/8개 모둠)</div>
+            <div class="card-title">🧩 이질적 집단 자동 모둠 생성</div>
             <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
-                E/I, S/N, T/F, J/P 각 성향 점수를 집계하여 이질적 집단으로 8개 모둠을 자동 구성합니다.
+                E/I, S/N, T/F, J/P 각 성향 점수를 반영하여 이질적 집단으로 8개 모둠을 자동 구성합니다.
             </p>
             <div class="btn-group">
-                <button onclick="generateGroups()" class="btn btn-primary">🎲 8개 모둠 자동 생성 (이질적 구성)</button>
+                <button id="btnGenerateGroups" class="btn btn-primary">🎲 8개 모둠 자동 생성</button>
                 <button onclick="window.print()" class="btn btn-secondary">🖨️ A4 인쇄 / PDF 저장</button>
             </div>
         </div>
 
         <div class="card">
-            <div class="card-title">📋 수집된 학생 MBTI 명단 (<span id="studentCount">0</span>명)</div>
+            <div class="card-title">📋 실시간 수집된 학생 MBTI 명단 (<span id="studentCount">0</span>명)</div>
             <div style="max-height: 250px; overflow-y: auto;">
                 <table>
                     <thead>
@@ -389,7 +387,7 @@
                         </tr>
                     </thead>
                     <tbody id="studentTableBody">
-                        <tr><td colspan="4">등록된 데이터가 없습니다. 샘플 데이터를 불러오거나 설문 응답을 진행해주세요.</td></tr>
+                        <tr><td colspan="4">학생들이 제출하면 실시간으로 여기에 데이터가 나타납니다.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -414,14 +412,33 @@
         </p>
         <input type="password" id="adminPassword" placeholder="비밀번호 입력" style="margin-bottom: 16px;">
         <div class="btn-group" style="justify-content: flex-end;">
-            <button onclick="closeAuthModal()" class="btn btn-outline">취소</button>
-            <button onclick="verifyTeacher()" class="btn btn-primary">확인</button>
+            <button id="btnCloseAuth" class="btn btn-outline">취소</button>
+            <button id="btnVerifyTeacher" class="btn btn-primary">확인</button>
         </div>
     </div>
 </div>
 
-<script>
-    // State
+<!-- Firebase SDK Module Script -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // 1. Firebase Config Setup (선생님의 계정 키가 입력된 부분입니다)
+    const firebaseConfig = {
+      apiKey: "AIzaSyANutSXncmZfCSNdfcTMnsZG0uzTSsyNi4",
+      authDomain: "science-mbti.firebaseapp.com",
+      databaseURL: "https://science-mbti-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "science-mbti",
+      storageBucket: "science-mbti.firebasestorage.app",
+      messagingSenderId: "1007618356350",
+      appId: "1:1007618356350:web:72951ebe16f92d41bc542f"
+    };
+
+    // Initialize Firebase & Database
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // State Variables
     let students = [];
     let isAuthenticated = false;
     let teacherPassword = localStorage.getItem('teacher_pw') || "1234";
@@ -431,7 +448,7 @@
         // E vs I (Q1 ~ Q8)
         { id: 1, dim: 'EI', title: "Q1. 과학 탐구 실습 시간에 나는?", a: "친구들과 끊임없이 말을 주고받으며 토론한다.", b: "혼자 조용히 관찰하고 결과를 정리한다.", valA: 'E', valB: 'I' },
         { id: 2, dim: 'EI', title: "Q2. 새로운 실험 기구를 다룰 때 나는?", a: "친구들에게 먼저 시범을 보이며 같이 써보자고 한다.", b: "설명서를 혼자 천천히 읽어본 뒤 시도한다.", valA: 'E', valB: 'I' },
-        { id: 3, dim: 'EI', title: "Q3. 과학 수업 중 모둠 발표를 해야 할 때?", a: "발표자로 나서는 것에 별로 부담이 없다.", b: "발표보다는 자료 조수나 기록 역할을 선호한다.", valA: 'E', valB: 'I' },
+        { id: 3, dim: 'EI', title: "Q3. 과학 수업 중 모둠 발표를 해야 할 때?", a: "발표자로 나서는 것에 별로 부담이 없다.", b: "발표보다는 자료 조사나 기록 역할을 선호한다.", valA: 'E', valB: 'I' },
         { id: 4, dim: 'EI', title: "Q4. 과학 탐구 중 모둠원이 막혔을 때 나는?", a: "즉시 의견을 내며 아이디어를 제안한다.", b: "머릿속으로 정리된 후에 차분하게 말한다.", valA: 'E', valB: 'I' },
         { id: 5, dim: 'EI', title: "Q5. 야외 과학 체험 학습에서 나의 모습은?", a: "친구들과 무리 지어 다니며 활발히 질문한다.", b: "관심 있는 전시물을 혼자 진지하게 관람한다.", valA: 'E', valB: 'I' },
         { id: 6, dim: 'EI', title: "Q6. 모둠 활동 에너지는 어디서 얻는가?", a: "친구들과 활발히 아이디어를 주고받을 때 힘이 난다.", b: "조용히 내 담당 역할을 완수할 때 편안하다.", valA: 'E', valB: 'I' },
@@ -469,10 +486,10 @@
         { id: 32, dim: 'JP', title: "Q32. 과학 수업 시간에 더 편안함을 느끼는 환경은?", a: "수업 목표와 과정이 명확하게 정해진 체계적인 수업", b: "학생 자율성이 보장되고 형식이 자유로운 수업", valA: 'J', valB: 'P' }
     ];
 
-    // Render 32 Questions
+    // Render Questions
     function renderQuestions() {
         const container = document.getElementById('questionsContainer');
-        container.innerHTML = questions.map((q, idx) => `
+        container.innerHTML = questions.map(q => `
             <div class="card">
                 <div class="card-title">${q.title}</div>
                 <div class="options">
@@ -488,10 +505,21 @@
             </div>
         `).join('');
     }
-
-    // Initialize Questions on Load
     renderQuestions();
 
+    // Firebase Realtime Sync (Listen for Student Data)
+    const studentsRef = ref(db, 'students');
+    onValue(studentsRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+            students = Object.values(data);
+        } else {
+            students = [];
+        }
+        updateStudentTable();
+    });
+
+    // Event Handlers & Tab Switch
     function switchTab(tabId) {
         if (tabId === 'admin-tab' && !isAuthenticated) {
             openTeacherAuth();
@@ -500,8 +528,8 @@
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
         
-        if(tabId === 'survey-tab') document.querySelectorAll('.tab-btn')[0].classList.add('active');
-        if(tabId === 'admin-tab') document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        if(tabId === 'survey-tab') document.getElementById('btn-survey-tab').classList.add('active');
+        if(tabId === 'admin-tab') document.getElementById('btn-admin-tab').classList.add('active');
         
         document.getElementById(tabId).classList.add('active');
     }
@@ -515,23 +543,22 @@
         }
     }
 
-    function closeAuthModal() {
-        document.getElementById('authModal').style.display = 'none';
-    }
+    document.getElementById('btn-survey-tab').onclick = () => switchTab('survey-tab');
+    document.getElementById('btn-admin-tab').onclick = () => openTeacherAuth();
+    document.getElementById('btnCloseAuth').onclick = () => document.getElementById('authModal').style.display = 'none';
 
-    function verifyTeacher() {
+    document.getElementById('btnVerifyTeacher').onclick = () => {
         const pw = document.getElementById('adminPassword').value;
         if (pw === teacherPassword) {
             isAuthenticated = true;
-            closeAuthModal();
+            document.getElementById('authModal').style.display = 'none';
             switchTab('admin-tab');
-            updateStudentTable();
         } else {
             alert("비밀번호가 일치하지 않습니다.");
         }
-    }
+    };
 
-    function changePassword() {
+    document.getElementById('btnChangePw').onclick = () => {
         const newPw = document.getElementById('newPassword').value;
         if (!newPw) {
             alert("새 비밀번호를 입력해주세요.");
@@ -541,9 +568,10 @@
         localStorage.setItem('teacher_pw', newPw);
         alert("교사 비밀번호가 성공적으로 변경되었습니다.");
         document.getElementById('newPassword').value = '';
-    }
+    };
 
-    function handleSurveySubmit(e) {
+    // Form Submit (Push to Firebase)
+    document.getElementById('surveyForm').onsubmit = (e) => {
         e.preventDefault();
         const num = document.getElementById('studentNum').value;
         const name = document.getElementById('studentName').value;
@@ -562,29 +590,25 @@
 
         const detail = `E${score.E}I${score.I}/S${score.S}N${score.N}/T${score.T}F${score.F}/J${score.J}P${score.P}`;
 
-        const existingIdx = students.findIndex(s => s.num == num);
-        if (existingIdx >= 0) {
-            students[existingIdx] = { num, name, mbti, detail };
-        } else {
-            students.push({ num, name, mbti, detail });
-        }
+        // Save student data using 학번 as key in Firebase
+        set(ref(db, 'students/' + num), { num, name, mbti, detail });
 
         document.getElementById('surveyForm').style.display = 'none';
         document.getElementById('surveySuccess').style.display = 'block';
-    }
+    };
 
-    function resetSurveyForm() {
+    document.getElementById('btnResetSurvey').onclick = () => {
         document.getElementById('surveyForm').reset();
         document.getElementById('surveyForm').style.display = 'block';
         document.getElementById('surveySuccess').style.display = 'none';
-    }
+    };
 
     function updateStudentTable() {
         document.getElementById('studentCount').innerText = students.length;
         const tbody = document.getElementById('studentTableBody');
         
         if (students.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4">등록된 데이터가 없습니다. 샘플 데이터를 불러오거나 설문 응답을 진행해주세요.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4">학생들이 제출하면 실시간으로 여기에 데이터가 나타납니다.</td></tr>`;
             return;
         }
 
@@ -598,33 +622,31 @@
         `).join('');
     }
 
-    function loadSampleData() {
+    // Admin Tools
+    document.getElementById('btnLoadSample').onclick = () => {
         const types = ["ESTJ", "INFP", "ENTP", "ISFJ", "ESFP", "INTJ", "ENFJ", "ISTP"];
-        students = [];
         for (let i = 1; i <= 30; i++) {
             const num = 30100 + i;
             const name = `학생${i}`;
             const mbti = types[i % 8];
-            students.push({
+            set(ref(db, 'students/' + num), {
                 num: num,
                 name: name,
                 mbti: mbti,
                 detail: `샘플 데이터 (${mbti})`
             });
         }
-        updateStudentTable();
-        alert("30명의 샘플 데이터가 로드되었습니다.");
-    }
+        alert("30명의 샘플 데이터가 Firebase로 실시간 생성되었습니다.");
+    };
 
-    function clearAllData() {
-        if(confirm("모든 학생 데이터와 모둠 결과가 삭제됩니다. 계속하시겠습니까?")) {
-            students = [];
-            updateStudentTable();
+    document.getElementById('btnClearAll').onclick = () => {
+        if(confirm("Firebase에 저장된 모든 학생 데이터가 삭제됩니다. 계속하시겠습니까?")) {
+            remove(ref(db, 'students'));
             document.getElementById('groupContainer').innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 20px;">'8개 모둠 자동 생성' 버튼을 누르면 이질 집단 모둠이 배치됩니다.</div>`;
         }
-    }
+    };
 
-    function generateGroups() {
+    document.getElementById('btnGenerateGroups').onclick = () => {
         if (students.length === 0) {
             alert("모둠을 구성할 학생 데이터가 없습니다.");
             return;
@@ -655,9 +677,9 @@
                 </ul>
             </div>
         `).join('');
-    }
+    };
 
-    function saveToFile() {
+    document.getElementById('btnSaveFile').onclick = () => {
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(students, null, 2));
         const downloadAnchor = document.createElement('a');
         downloadAnchor.setAttribute("href", dataStr);
@@ -665,23 +687,9 @@
         document.body.appendChild(downloadAnchor);
         downloadAnchor.click();
         downloadAnchor.remove();
-    }
+    };
 
-    function loadFromFile(event) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                students = JSON.parse(e.target.result);
-                updateStudentTable();
-                alert("성공적으로 데이터를 불러왔습니다.");
-            } catch (err) {
-                alert("올바른 JSON 파일 형식이 아닙니다.");
-            }
-        };
-        reader.readAsText(event.target.files[0]);
-    }
-
-    function exportCSV() {
+    document.getElementById('btnExportCSV').onclick = () => {
         if (students.length === 0) {
             alert("내보낼 데이터가 없습니다.");
             return;
@@ -697,7 +705,7 @@
         document.body.appendChild(link);
         link.click();
         link.remove();
-    }
+    };
 </script>
 
 </body>
